@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Summit & Sip — Mountain Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #faf7f2;
+      --warm-white: #f5f0e8;
+      --stone: #c9bfaf;
+      --sage: #7a8c6e;
+      --deep-sage: #4a5c3e;
+      --pine: #2c3e28;
+      --mist: #d6e0d4;
+      --sky: #b8cdd8;
+      --gold: #c4933f;
+      --light-gold: #e8c47a;
+      --text-dark: #2a2318;
+      --text-mid: #5a5040;
+      --text-light: #8a7f70;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--warm-white); }
+    ::-webkit-scrollbar-thumb { background: var(--sage); border-radius: 3px; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 20px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.5s ease;
+    }
+    nav.scrolled {
+      background: rgba(250,247,242,0.95);
+      backdrop-filter: blur(10px);
+      padding: 14px 60px;
+      box-shadow: 0 2px 30px rgba(44,62,40,0.08);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: var(--pine);
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 36px; list-style: none; align-items: center; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-mid);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--deep-sage); }
+    .btn-book-nav {
+      background: var(--pine);
+      color: var(--cream) !important;
+      padding: 10px 22px;
+      border-radius: 2px;
+      transition: background 0.3s !important;
+    }
+    .btn-book-nav:hover { background: var(--deep-sage) !important; }
+
+    /* ─── HERO ─── */
+    .hero {
+      height: 100vh;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(250,247,242,0) 0%, rgba(250,247,242,0.15) 40%, rgba(250,247,242,0.85) 100%),
+        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1800&q=80') center/cover no-repeat;
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(122,140,110,0.15) 0%, transparent 60%);
+    }
+    /* SVG mountain overlay */
+    .mountain-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 350px;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--deep-sage);
+      font-weight: 500;
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.9s 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 9vw, 7.5rem);
+      font-weight: 300;
+      line-height: 0.95;
+      color: var(--pine);
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1s 0.5s forwards;
+    }
+    .hero-title em {
+      display: block;
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero-tagline {
+      margin-top: 22px;
+      font-size: 1rem;
+      color: var(--text-mid);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1s 0.8s forwards;
+    }
+    .hero-actions {
+      margin-top: 40px;
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1s 1.1s forwards;
+    }
+    .btn-primary {
+      background: var(--pine);
+      color: var(--cream);
+      border: none; cursor: pointer;
+      padding: 16px 36px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--deep-sage); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44,62,40,0.2); }
+    .btn-outline {
+      background: transparent;
+      color: var(--pine);
+      border: 1.5px solid var(--pine);
+      cursor: pointer;
+      padding: 15px 36px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-outline:hover { background: var(--pine); color: var(--cream); transform: translateY(-2px); }
+
+
+
+    /* ─── SECTION GENERIC ─── */
+    section { padding: 110px 60px; }
+    .section-label {
+      font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); font-weight: 500; margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      font-weight: 400;
+      color: var(--pine);
+      line-height: 1.15;
+    }
+    .section-title em { font-style: italic; color: var(--deep-sage); }
+    .divider {
+      width: 50px; height: 2px;
+      background: linear-gradient(to right, var(--gold), var(--light-gold));
+      margin: 20px 0 30px;
+    }
+
+    /* ─── REVEAL ANIMATION ─── */
+    .reveal {
+      opacity: 0; transform: translateY(50px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-left { opacity: 0; transform: translateX(-50px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal-left.visible { opacity: 1; transform: none; }
+    .reveal-right { opacity: 0; transform: translateX(50px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal-right.visible { opacity: 1; transform: none; }
+    .reveal-scale { opacity: 0; transform: scale(0.9); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal-scale.visible { opacity: 1; transform: scale(1); }
+    [data-delay="1"] { transition-delay: 0.1s; }
+    [data-delay="2"] { transition-delay: 0.2s; }
+    [data-delay="3"] { transition-delay: 0.3s; }
+    [data-delay="4"] { transition-delay: 0.4s; }
+    [data-delay="5"] { transition-delay: 0.5s; }
+
+    /* ─── ABOUT ─── */
+    .about { background: var(--warm-white); }
+    .about-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: center;
+    }
+    .about-images {
+      position: relative; height: 520px;
+    }
+    .about-img-main {
+      position: absolute; top: 0; left: 0; width: 75%; height: 80%;
+      background: url('https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&q=80') center/cover;
+      border-radius: 3px;
+      box-shadow: 10px 10px 40px rgba(44,62,40,0.12);
+    }
+    .about-img-accent {
+      position: absolute; bottom: 0; right: 0; width: 55%; height: 60%;
+      background: url('https://images.unsplash.com/photo-1551632436-cbf8dd35adfa?w=600&q=80') center/cover;
+      border-radius: 3px;
+      box-shadow: -6px 6px 30px rgba(44,62,40,0.10);
+      border: 5px solid var(--cream);
+    }
+    .about-badge {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      background: var(--cream);
+      border-radius: 50%;
+      width: 90px; height: 90px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(44,62,40,0.15);
+      z-index: 3;
+    }
+    .about-badge strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; font-weight: 600; color: var(--gold);
+      line-height: 1;
+    }
+    .about-badge span { font-size: 0.6rem; letter-spacing: 0.12em; color: var(--text-light); text-transform: uppercase; }
+    .about-body p {
+      color: var(--text-mid); font-size: 0.95rem; line-height: 1.85;
+      font-weight: 300; margin-bottom: 16px;
+    }
+    .about-features {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px;
+    }
+    .feature-item {
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .feature-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--mist);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0; margin-top: 2px;
+    }
+    .feature-text strong { font-size: 0.82rem; font-weight: 600; color: var(--pine); display: block; }
+    .feature-text span { font-size: 0.78rem; color: var(--text-light); }
+
+    /* ─── MENU STRIP ─── */
+    .menu-strip {
+      background: var(--pine);
+      padding: 80px 60px;
+    }
+    .menu-strip-inner { max-width: 1200px; margin: 0 auto; }
+    .menu-strip .section-label { color: var(--light-gold); }
+    .menu-strip .section-title { color: var(--cream); }
+    .menu-strip .divider { background: linear-gradient(to right, var(--gold), transparent); }
+    .menu-tabs {
+      display: flex; gap: 4px; margin-bottom: 50px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 24px;
+      background: transparent;
+      border: 1px solid rgba(250,247,242,0.2);
+      color: rgba(250,247,242,0.6);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+      cursor: pointer; border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--gold); border-color: var(--gold);
+      color: var(--pine); font-weight: 600;
+    }
+    .menu-panel { display: none; }
+    .menu-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+    .menu-card {
+      background: rgba(250,247,242,0.06);
+      border: 1px solid rgba(250,247,242,0.1);
+      border-radius: 3px; padding: 28px;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .menu-card:hover {
+      background: rgba(250,247,242,0.10);
+      transform: translateY(-4px);
+      border-color: rgba(196,147,63,0.3);
+    }
+    .menu-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .menu-card h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400; color: var(--cream); }
+    .menu-card .price { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--light-gold); font-weight: 300; }
+    .menu-card p { font-size: 0.8rem; color: rgba(250,247,242,0.5); line-height: 1.6; }
+    .menu-card .tag {
+      display: inline-block; margin-top: 12px;
+      padding: 3px 10px; border-radius: 20px;
+      background: rgba(122,140,110,0.3); color: var(--mist);
+      font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    /* ─── EXPERIENCE ─── */
+    .experience { background: var(--cream); }
+    .experience-inner { max-width: 1200px; margin: 0 auto; }
+    .experience-header { text-align: center; margin-bottom: 70px; }
+    .experience-header .divider { margin: 20px auto 0; }
+    .exp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .exp-card {
+      background: var(--warm-white);
+      border-radius: 4px; overflow: hidden;
+      transition: all 0.4s;
+      cursor: default;
+    }
+    .exp-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(44,62,40,0.12); }
+    .exp-card-img {
+      height: 240px;
+      background-size: cover; background-position: center;
+      position: relative; overflow: hidden;
+    }
+    .exp-card-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(44,62,40,0.4), transparent);
+    }
+    .exp-card-img-1 { background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=80'); }
+    .exp-card-img-2 { background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80'); }
+    .exp-card-img-3 { background-image: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=80'); }
+    .exp-card-body { padding: 28px; }
+    .exp-card-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--pine); margin-bottom: 10px; }
+    .exp-card-body p { font-size: 0.85rem; color: var(--text-light); line-height: 1.7; margin-bottom: 20px; }
+    .exp-card-body a { color: var(--deep-sage); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--sage); padding-bottom: 2px; transition: all 0.3s; }
+    .exp-card-body a:hover { color: var(--gold); border-color: var(--gold); }
+
+    /* ─── TREK BAR ─── */
+    .trek-bar {
+      background: url('https://images.unsplash.com/photo-1551632811-561732d1e306?w=1800&q=80') center/cover fixed;
+      position: relative;
+      padding: 120px 60px;
+    }
+    .trek-bar::before {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(250,247,242,0.88);
+    }
+    .trek-bar-inner {
+      max-width: 900px; margin: 0 auto; text-align: center;
+      position: relative; z-index: 1;
+    }
+    .trek-bar-inner blockquote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 3vw, 2.4rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--pine);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .trek-bar-inner cite {
+      font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-light);
+      text-transform: uppercase; font-style: normal;
+    }
+
+    /* ─── STATS ─── */
+    .stats-row {
+      background: var(--warm-white);
+      padding: 60px;
+    }
+    .stats-inner {
+      max-width: 1000px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; text-align: center;
+    }
+    .stat-item { padding: 20px; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.2rem; font-weight: 300; color: var(--pine);
+      line-height: 1;
+    }
+    .stat-num span { color: var(--gold); }
+    .stat-label { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-light); margin-top: 8px; }
+
+    /* ─── GALLERY ─── */
+    .gallery-section { background: var(--cream); padding: 110px 60px; }
+    .gallery-header { max-width: 1200px; margin: 0 auto 50px; }
+    .gallery-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 220px 220px 220px;
+      gap: 12px;
+    }
+    .g-item {
+      overflow: hidden; border-radius: 3px; cursor: pointer;
+      position: relative;
+    }
+    .g-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+    .g-item:nth-child(8) { grid-column: span 2; }
+    .g-item img, .g-item .g-bg {
+      width: 100%; height: 100%;
+      background-size: cover; background-position: center;
+      transition: transform 0.6s ease;
+    }
+    .g-item:hover .g-bg { transform: scale(1.08); }
+    .g-item .g-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(44,62,40,0.5), transparent);
+      opacity: 0; transition: opacity 0.4s;
+      display: flex; align-items: flex-end; padding: 16px;
+    }
+    .g-item:hover .g-overlay { opacity: 1; }
+    .g-overlay span { color: var(--cream); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .g-bg-1 { background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80'); }
+    .g-bg-2 { background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=500&q=80'); }
+    .g-bg-3 { background-image: url('https://images.unsplash.com/photo-1482938289607-e9573fc25ebb?w=500&q=80'); }
+    .g-bg-4 { background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&q=80'); }
+    .g-bg-5 { background-image: url('https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=500&q=80'); }
+    .g-bg-6 { background-image: url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=500&q=80'); }
+    .g-bg-7 { background-image: url('https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&q=80'); }
+    .g-bg-8 { background-image: url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&q=80'); }
+    .g-bg-9 { background-image: url('https://images.unsplash.com/photo-1559339352-11d035aa65de?w=500&q=80'); }
+
+    /* ─── TESTIMONIALS ─── */
+    .testimonials { background: var(--warm-white); padding: 110px 60px; }
+    .testimonials-inner { max-width: 1100px; margin: 0 auto; }
+    .testimonials-header { text-align: center; margin-bottom: 60px; }
+    .testimonials-header .divider { margin: 20px auto 0; }
+    .testimonials-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .testi-card {
+      background: var(--cream);
+      border-radius: 4px; padding: 32px;
+      border-top: 3px solid var(--sage);
+      transition: all 0.3s;
+    }
+    .testi-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(44,62,40,0.09); }
+    .stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 14px; letter-spacing: 0.1em; }
+    .testi-card p { font-size: 0.88rem; color: var(--text-mid); line-height: 1.75; font-style: italic; margin-bottom: 20px; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--mist);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .testi-name { font-weight: 600; font-size: 0.85rem; color: var(--pine); }
+    .testi-meta { font-size: 0.75rem; color: var(--text-light); }
+
+    /* ─── CTA SECTION ─── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--deep-sage) 0%, var(--pine) 100%);
+      padding: 100px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=1600&q=60') center/cover;
+      opacity: 0.1;
+    }
+    .cta-inner { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+    .cta-inner .section-label { color: var(--light-gold); }
+    .cta-inner .section-title { color: var(--cream); margin-bottom: 16px; }
+    .cta-inner p { color: rgba(250,247,242,0.7); font-size: 0.95rem; line-height: 1.7; margin-bottom: 36px; }
+    .cta-inner .btn-primary { background: var(--gold); color: var(--pine); font-weight: 600; }
+    .cta-inner .btn-primary:hover { background: var(--light-gold); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--pine);
+      color: var(--cream);
+      padding: 70px 60px 30px;
+    }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px;
+      margin-bottom: 50px;
+    }
+    .footer-brand .nav-logo { color: var(--cream); margin-bottom: 16px; display: block; }
+    .footer-brand p { font-size: 0.83rem; color: rgba(250,247,242,0.5); line-height: 1.7; }
+    .footer-col h5 { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--light-gold); margin-bottom: 16px; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 9px; }
+    .footer-col ul a { color: rgba(250,247,242,0.6); text-decoration: none; font-size: 0.84rem; transition: color 0.3s; }
+    .footer-col ul a:hover { color: var(--cream); }
+    .footer-col address { font-style: normal; font-size: 0.84rem; color: rgba(250,247,242,0.6); line-height: 1.8; }
+    .footer-bottom {
+      max-width: 1200px; margin: 0 auto;
+      border-top: 1px solid rgba(250,247,242,0.1);
+      padding-top: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-bottom p { font-size: 0.78rem; color: rgba(250,247,242,0.35); }
+    .footer-socials { display: flex; gap: 16px; }
+    .footer-socials a {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(250,247,242,0.15);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(250,247,242,0.5); text-decoration: none; font-size: 0.8rem;
+      transition: all 0.3s;
+    }
+    .footer-socials a:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(44,62,40,0.6);
+      backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.4s;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--cream);
+      border-radius: 6px;
+      width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto;
+      transform: translateY(40px) scale(0.97);
+      transition: transform 0.4s ease;
+      position: relative;
+    }
+    .modal-overlay.open .modal { transform: none; }
+    .modal-header {
+      background: var(--pine);
+      padding: 30px 36px 28px;
+      border-radius: 6px 6px 0 0;
+    }
+    .modal-header .section-label { color: var(--light-gold); }
+    .modal-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem; font-weight: 400; color: var(--cream);
+      margin-top: 4px;
+    }
+    .modal-close {
+      position: absolute; top: 20px; right: 24px;
+      background: none; border: none;
+      color: rgba(250,247,242,0.6); font-size: 1.4rem;
+      cursor: pointer; width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; transition: all 0.3s;
+    }
+    .modal-close:hover { background: rgba(250,247,242,0.1); color: var(--cream); }
+    .modal-body { padding: 32px 36px; }
+    .form-group { margin-bottom: 22px; }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-mid); font-weight: 500; margin-bottom: 8px;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="tel"],
+    .form-group input[type="email"] {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--stone);
+      border-radius: 3px;
+      background: var(--warm-white);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-dark);
+      transition: border-color 0.3s, box-shadow 0.3s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .form-group input[type="text"]:focus,
+    .form-group input[type="tel"]:focus,
+    .form-group input[type="email"]:focus {
+      outline: none;
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(122,140,110,0.12);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ── GUEST PICKER ── */
+    .guest-picker {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--warm-white); border: 1.5px solid var(--stone);
+      border-radius: 3px; padding: 8px 12px;
+      transition: border-color 0.3s;
+    }
+    .guest-picker.focused { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(122,140,110,0.12); }
+    .guest-stepper {
+      background: none; border: none; cursor: pointer;
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; color: var(--pine);
+      background: var(--mist); transition: all 0.2s;
+      font-family: 'Jost', sans-serif; line-height: 1;
+    }
+    .guest-stepper:hover:not(:disabled) { background: var(--sage); color: var(--cream); }
+    .guest-stepper:disabled { opacity: 0.3; cursor: not-allowed; }
+    .guest-display {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .guest-count-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; font-weight: 600; color: var(--pine); line-height: 1;
+    }
+    .guest-count-label { font-size: 0.7rem; letter-spacing: 0.1em; color: var(--text-light); text-transform: uppercase; }
+    .guest-icons { display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap; justify-content: center; max-width: 160px; }
+    .guest-icon { font-size: 1rem; transition: all 0.2s; }
+    .guest-icon.active { filter: none; }
+    .guest-icon.inactive { opacity: 0.2; }
+
+    /* ── CUSTOM CALENDAR ── */
+    .cal-trigger {
+      width: 100%; padding: 13px 16px;
+      border: 1.5px solid var(--stone); border-radius: 3px;
+      background: var(--warm-white);
+      font-family: 'Jost', sans-serif; font-size: 0.9rem;
+      color: var(--text-mid); cursor: pointer; text-align: left;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.3s;
+    }
+    .cal-trigger.has-value { color: var(--text-dark); }
+    .cal-trigger:focus, .cal-trigger.open { outline: none; border-color: var(--sage); box-shadow: 0 0 0 3px rgba(122,140,110,0.12); }
+    .cal-trigger .cal-icon { font-size: 1rem; color: var(--sage); }
+    .cal-popup {
+      display: none; position: absolute; z-index: 200;
+      background: var(--cream); border: 1.5px solid var(--stone);
+      border-radius: 6px; padding: 16px;
+      box-shadow: 0 12px 40px rgba(44,62,40,0.15);
+      width: 100%; left: 0; top: calc(100% + 6px);
+    }
+    .cal-popup.open { display: block; animation: calSlide 0.2s ease; }
+    @keyframes calSlide { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    .cal-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .cal-nav {
+      background: none; border: 1.5px solid var(--stone); border-radius: 4px;
+      width: 30px; height: 30px; cursor: pointer; font-size: 0.85rem;
+      color: var(--pine); transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cal-nav:hover:not(:disabled) { background: var(--mist); }
+    .cal-nav:disabled { opacity: 0.25; cursor: not-allowed; }
+    .cal-month-label {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+      font-weight: 600; color: var(--pine);
+    }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 2px; margin-bottom: 6px;
+    }
+    .cal-weekdays span {
+      text-align: center; font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-light); padding: 4px 0;
+    }
+    .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .cal-day {
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; border-radius: 50%; cursor: pointer;
+      transition: all 0.15s; color: var(--text-mid); border: none; background: none;
+      font-family: 'Jost', sans-serif;
+    }
+    .cal-day:hover:not(.disabled):not(.empty) { background: var(--mist); color: var(--pine); }
+    .cal-day.today { font-weight: 600; color: var(--deep-sage); position: relative; }
+    .cal-day.today::after {
+      content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 4px; border-radius: 50%; background: var(--sage);
+    }
+    .cal-day.selected { background: var(--pine); color: var(--cream); font-weight: 600; }
+    .cal-day.selected.today::after { background: var(--light-gold); }
+    .cal-day.in-range { background: var(--mist); color: var(--pine); }
+    .cal-day.disabled { opacity: 0.22; cursor: not-allowed; }
+    .cal-day.empty { cursor: default; }
+    .cal-day.out-range { opacity: 0.18; cursor: not-allowed; }
+
+    /* ── MEAL / TIME ── */
+    .meal-tabs {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 16px;
+    }
+    .meal-tab {
+      padding: 12px 8px;
+      border: 1.5px solid var(--stone);
+      background: var(--warm-white);
+      border-radius: 4px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+      cursor: pointer; text-align: center;
+      transition: all 0.25s; font-weight: 500;
+      color: var(--text-mid); line-height: 1.4;
+    }
+    .meal-tab:hover { border-color: var(--sage); background: var(--mist); }
+    .meal-tab.active {
+      background: var(--deep-sage); border-color: var(--deep-sage);
+      color: var(--cream); box-shadow: 0 4px 14px rgba(74,92,62,0.28);
+    }
+    .meal-tab .meal-emoji { display: block; font-size: 1.4rem; margin-bottom: 4px; }
+    .time-select { display: none; }
+    .time-select.visible { display: block; }
+    .select-wrapper { position: relative; }
+    .select-wrapper::after {
+      content: '▾';
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--text-light); pointer-events: none; font-size: 0.9rem;
+    }
+    .select-wrapper select {
+      width: 100%; padding: 13px 16px; padding-right: 36px;
+      border: 1.5px solid var(--stone); border-radius: 3px;
+      background: var(--warm-white);
+      font-family: 'Jost', sans-serif; font-size: 0.9rem;
+      color: var(--text-dark); -webkit-appearance: none; appearance: none;
+      transition: border-color 0.3s;
+    }
+    .select-wrapper select:focus {
+      outline: none; border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(122,140,110,0.12);
+    }
+    .form-submit {
+      width: 100%;
+      background: var(--pine); color: var(--cream);
+      border: none; cursor: pointer;
+      padding: 16px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.85rem; font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase; border-radius: 3px;
+      transition: all 0.3s; margin-top: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .form-submit:hover:not(:disabled) { background: var(--deep-sage); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(44,62,40,0.22); }
+    .form-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    .form-submit.loading .spinner { display: block; }
+    .form-input-icon-wrap { position: relative; }
+    .form-input-icon-wrap .field-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 0.95rem; pointer-events: none; z-index: 1;
+    }
+    .form-input-icon-wrap input { padding-left: 44px !important; }
+
+    /* ─── SUCCESS STATE ─── */
+    .success-state {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+    .success-state.show { display: block; }
+    .success-icon {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--sage), var(--deep-sage));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; margin: 0 auto 20px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .success-state h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; color: var(--pine); margin-bottom: 10px;
+    }
+    .success-state p { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 8px; }
+    .booking-ref {
+      display: inline-block;
+      background: var(--mist);
+      padding: 6px 16px; border-radius: 20px;
+      font-size: 0.8rem; color: var(--deep-sage); font-weight: 600;
+      letter-spacing: 0.08em; margin: 12px 0;
+    }
+    .success-detail-card {
+      background: var(--warm-white); border-radius: 4px; padding: 20px; margin: 20px 0;
+      text-align: left; border-left: 3px solid var(--sage);
+    }
+    .success-detail-card .detail-row {
+      display: flex; justify-content: space-between;
+      font-size: 0.82rem; padding: 5px 0;
+      border-bottom: 1px solid var(--stone);
+    }
+    .success-detail-card .detail-row:last-child { border-bottom: none; }
+    .detail-row .label { color: var(--text-light); }
+    .detail-row .value { color: var(--pine); font-weight: 500; }
+    .btn-close-success {
+      background: var(--pine); color: var(--cream);
+      border: none; cursor: pointer; padding: 13px 30px;
+      font-family: 'Jost', sans-serif; font-size: 0.82rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      border-radius: 3px; margin-top: 10px; transition: background 0.3s;
+    }
+    .btn-close-success:hover { background: var(--deep-sage); }
+
+    /* ─── ERROR STATE ─── */
+    .error-msg {
+      background: #fce8e8; border: 1px solid #e8b4b4;
+      border-radius: 3px; padding: 12px 16px;
+      font-size: 0.82rem; color: #8b2020;
+      margin-bottom: 16px; display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 18px 24px; }
+      nav.scrolled { padding: 12px 24px; }
+      .nav-links { display: none; }
+      section { padding: 80px 24px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-images { height: 340px; }
+      .exp-grid { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns: repeat(2,1fr); }
+      .gallery-grid { grid-template-columns: repeat(2,1fr); grid-template-rows: auto; }
+      .g-item:nth-child(1) { grid-column: span 2; grid-row: span 1; height: 200px; }
+      .g-item:nth-child(8) { grid-column: span 2; }
+      .testimonials-track { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .trek-bar { background-attachment: scroll; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Summit <span>&</span> Sip</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#" class="btn-book-nav" onclick="openModal(); return false;">Book a Table</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <svg class="mountain-overlay" viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Distant mountains (faintest) -->
+    <path d="M0,320 L0,180 C60,170 100,100 180,80 C230,68 270,95 320,110 C380,128 420,60 500,45 C560,34 600,70 660,85 C720,100 770,40 840,30 C900,22 950,60 1020,75 C1080,88 1130,50 1200,55 C1260,60 1310,90 1380,100 C1410,105 1430,110 1440,115 L1440,320 Z" fill="rgba(200,210,195,0.35)"/>
+    <!-- Mid mountains -->
+    <path d="M0,320 L0,220 C80,200 130,140 200,130 C260,122 310,160 380,170 C430,178 490,110 560,95 C620,82 670,120 740,135 C800,148 860,80 940,70 C1000,62 1060,100 1120,120 C1180,138 1230,90 1300,100 C1350,108 1400,130 1440,140 L1440,320 Z" fill="rgba(214,224,212,0.55)"/>
+    <!-- Near mountains -->
+    <path d="M0,320 L0,240 C100,225 160,170 240,160 C310,152 370,190 440,200 C500,208 550,155 640,145 C710,137 780,175 850,185 C920,195 980,140 1060,135 C1130,130 1190,165 1260,178 C1320,188 1370,160 1440,170 L1440,320 Z" fill="rgba(235,230,220,0.78)"/>
+    <!-- Foreground hills -->
+    <path d="M0,320 L0,270 C120,255 200,230 300,225 C400,220 480,245 580,250 C680,255 760,235 860,230 C960,225 1040,245 1140,250 C1240,255 1320,240 1440,235 L1440,320 Z" fill="rgba(250,247,242,0.92)"/>
+    <!-- Bottom fill to seamlessly blend into page -->
+    <path d="M0,320 L0,295 C200,288 400,285 720,282 C1040,279 1240,284 1440,290 L1440,320 Z" fill="#faf7f2"/>
+  </svg>
+  <div class="hero-content">
+    <p class="hero-eyebrow">✦ Elevated Mountain Dining ✦</p>
+    <h1 class="hero-title">Summit<br><em>& Sip</em></h1>
+    <p class="hero-tagline">Where the mountains meet your table — fresh flavours at altitude</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openModal()">Book Your Table</button>
+      <a href="#menu" class="btn-outline">Explore Menu</a>
+    </div>
+  </div>
+
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stats-inner">
+    <div class="stat-item reveal" data-delay="1">
+      <div class="stat-num">12<span>k</span></div>
+      <div class="stat-label">Happy Guests</div>
+    </div>
+    <div class="stat-item reveal" data-delay="2">
+      <div class="stat-num">8<span>+</span></div>
+      <div class="stat-label">Years of Service</div>
+    </div>
+    <div class="stat-item reveal" data-delay="3">
+      <div class="stat-num">45<span>+</span></div>
+      <div class="stat-label">Menu Creations</div>
+    </div>
+    <div class="stat-item reveal" data-delay="4">
+      <div class="stat-num">2<span>.</span>4<span>k</span></div>
+      <div class="stat-label">Metres Above Sea Level</div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="about-images reveal-left">
+      <div class="about-img-main"></div>
+      <div class="about-img-accent"></div>
+      <div class="about-badge">
+        <strong>★4.9</strong>
+        <span>Rating</span>
+      </div>
+    </div>
+    <div class="about-body reveal-right">
+      <p class="section-label">Our Story</p>
+      <h2 class="section-title">Dining at the <em>edge of the sky</em></h2>
+      <div class="divider"></div>
+      <p>Nestled among ancient pines and crisp mountain air, Summit & Sip was born from a simple dream — to pair the serenity of the highlands with extraordinary food and drink. Every dish tells the story of the terrain around us.</p>
+      <p>Our chefs work with local mountain farmers and foragers to bring you ingredients at their peak — wild herbs, alpine berries, river fish, and slow-raised meats, crafted into menus that change with the seasons.</p>
+      <div class="about-features">
+        <div class="feature-item">
+          <div class="feature-icon">🌿</div>
+          <div class="feature-text">
+            <strong>Farm to Fork</strong>
+            <span>Sourced within 50 miles</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🏔️</div>
+          <div class="feature-text">
+            <strong>Panoramic Views</strong>
+            <span>360° mountain vistas</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🔥</div>
+          <div class="feature-text">
+            <strong>Open Fire Kitchen</strong>
+            <span>Wood-fired everything</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🍵</div>
+          <div class="feature-text">
+            <strong>Artisan Beverages</strong>
+            <span>Alpine teas & craft brews</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-strip" id="menu">
+  <div class="menu-strip-inner">
+    <p class="section-label reveal">Seasonal Offerings</p>
+    <h2 class="section-title reveal" style="color:var(--cream)">Our <em style="color:var(--light-gold)">Menu</em></h2>
+    <div class="divider reveal"></div>
+    <div class="menu-tabs reveal">
+      <button class="tab-btn active" onclick="switchTab('breakfast', this)">Breakfast</button>
+      <button class="tab-btn" onclick="switchTab('lunch', this)">Lunch</button>
+      <button class="tab-btn" onclick="switchTab('dinner', this)">Dinner</button>
+      <button class="tab-btn" onclick="switchTab('drinks', this)">Drinks</button>
+    </div>
+    <div id="tab-breakfast" class="menu-panel active">
+      <div class="menu-card"><div class="menu-card-header"><h4>Alpine Granola Bowl</h4><span class="price">₹320</span></div><p>Wild berry compote, mountain honey, oat clusters, almond milk</p><span class="tag">Vegetarian</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Summit Eggs Benedict</h4><span class="price">₹480</span></div><p>Poached eggs, smoked trout, herbed hollandaise on sourdough crumpet</p><span class="tag">Chef's Pick</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Forest Mushroom Toast</h4><span class="price">₹380</span></div><p>Wild porcini, truffle oil, soft herbs, aged parmesan on charcoal bread</p><span class="tag">Vegetarian</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Shepherd's Morning</h4><span class="price">₹550</span></div><p>Free-range eggs, highland sausage, roasted tomato, baked beans, grilled bread</p><span class="tag">Hearty</span></div>
+    </div>
+    <div id="tab-lunch" class="menu-panel">
+      <div class="menu-card"><div class="menu-card-header"><h4>Trek Club Sandwich</h4><span class="price">₹520</span></div><p>Grilled chicken, avocado, crisp bacon, aged cheddar, mountain herb aioli</p><span class="tag">Popular</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Alpine Trout Tacos</h4><span class="price">₹680</span></div><p>Pan-seared river trout, pickled cabbage slaw, jalapeño crema, corn tortillas</p><span class="tag">Chef's Pick</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Cedar-Smoked Brisket</h4><span class="price">₹820</span></div><p>12-hour smoked beef, fermented pickle, stone-ground mustard, brioche bun</p><span class="tag">Slow-cooked</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Forest Grain Bowl</h4><span class="price">₹440</span></div><p>Farro, roasted root veg, walnut dukkah, whipped feta, pomegranate dressing</p><span class="tag">Vegetarian</span></div>
+    </div>
+    <div id="tab-dinner" class="menu-panel">
+      <div class="menu-card"><div class="menu-card-header"><h4>Himalayan Salt Lamb</h4><span class="price">₹1,450</span></div><p>Slow-braised shoulder, mint jelly, charred spring onion, smoked potato purée</p><span class="tag">Signature</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Fire-Roasted Salmon</h4><span class="price">₹1,200</span></div><p>Cedar-plank salmon, dill beurre blanc, wild asparagus, lemon caper emulsion</p><span class="tag">Chef's Pick</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Summit Risotto</h4><span class="price">₹980</span></div><p>Wild mushroom & truffle arborio, aged pecorino, crispy leeks, herb oil</p><span class="tag">Vegetarian</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Venison Fillet</h4><span class="price">₹1,680</span></div><p>Grilled venison, juniper berry sauce, celeriac fondant, braised red cabbage</p><span class="tag">Premium</span></div>
+    </div>
+    <div id="tab-drinks" class="menu-panel">
+      <div class="menu-card"><div class="menu-card-header"><h4>Alpine High Tea</h4><span class="price">₹180</span></div><p>Wild chamomile, elderflower & lemon, rosehip & hibiscus — brewed to order</p><span class="tag">Signature</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Summit Cold Brew</h4><span class="price">₹240</span></div><p>Single-origin highland beans, cold-steeped 20 hours, served over glacial ice</p><span class="tag">Popular</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Pine Needle Gin Fizz</h4><span class="price">₹620</span></div><p>House-infused gin, fresh pine, elderflower tonic, smoked salt rim</p><span class="tag">Cocktail</span></div>
+      <div class="menu-card"><div class="menu-card-header"><h4>Mountain Mule</h4><span class="price">₹580</span></div><p>Craft vodka, fresh ginger beer, alpine berry shrub, crushed mint, lime</p><span class="tag">Cocktail</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="experience-inner">
+    <div class="experience-header">
+      <p class="section-label reveal">Why Visit</p>
+      <h2 class="section-title reveal">More than a <em>meal</em></h2>
+      <div class="divider reveal"></div>
+    </div>
+    <div class="exp-grid">
+      <div class="exp-card reveal" data-delay="1">
+        <div class="exp-card-img exp-card-img-1"></div>
+        <div class="exp-card-body">
+          <h3>Indoor Dining Hall</h3>
+          <p>A warm, timber-clad hall with panoramic mountain views through floor-to-ceiling windows. Every table is a window seat.</p>
+          <a href="#" onclick="openModal(); return false;">Reserve a Spot →</a>
+        </div>
+      </div>
+      <div class="exp-card reveal" data-delay="2">
+        <div class="exp-card-img exp-card-img-2"></div>
+        <div class="exp-card-body">
+          <h3>Open Terrace</h3>
+          <p>Dine under the open sky with sweeping valley views. Best enjoyed at golden hour with a sundowner in hand.</p>
+          <a href="#" onclick="openModal(); return false;">Reserve a Spot →</a>
+        </div>
+      </div>
+      <div class="exp-card reveal" data-delay="3">
+        <div class="exp-card-img exp-card-img-3"></div>
+        <div class="exp-card-body">
+          <h3>Trek & Dine Packages</h3>
+          <p>Guided sunrise treks followed by a private chef's breakfast. The most delicious way to earn your meal.</p>
+          <a href="#" onclick="openModal(); return false;">Book Package →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TREK BAR QUOTE -->
+<div class="trek-bar">
+  <div class="trek-bar-inner">
+    <blockquote class="reveal">"Food is the language of mountains — simple, honest, nourishing, and best shared with those who walked the same path."</blockquote>
+    <cite class="reveal" data-delay="2">— Chef Arjun Mehta, Founder of Summit & Sip</cite>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<section class="gallery-section" id="gallery">
+  <div class="gallery-header reveal">
+    <p class="section-label">Visual Journey</p>
+    <h2 class="section-title">A glimpse of <em>the summit</em></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="gallery-grid">
+    <div class="g-item reveal-scale" data-delay="1">
+      <div class="g-bg g-bg-1" style="height:100%"></div>
+      <div class="g-overlay"><span>Fine Dining</span></div>
+    </div>
+    <div class="g-item reveal-scale" data-delay="2">
+      <div class="g-bg g-bg-2" style="height:100%"></div>
+      <div class="g-overlay"><span>Mountain Views</span></div>
+    </div>
+    <div class="g-item reveal-scale" data-delay="3">
+      <div class="g-bg g-bg-3" style="height:100%"></div>
+      <div class="g-overlay"><span>Trek Trails</span></div>
+    </div>
+    <div class="g-item reveal-scale" data-delay="2">
+      <div class="g-bg g-bg-4" style="height:100%"></div>
+      <div class="g-overlay"><span>Seasonal Menu</span></div>
+    </div>
+    <div class="g-item reveal-scale" data-delay="3">
+      <div class="g-bg g-bg-5" style="height:100%"></div>
+      <div class="g-overlay"><span>Alpine Sunrise</span></div>
+    </div>
+    <div class="g-item reveal-scale" data-delay="1">
+      <div class="g-bg g-bg-6" style="height:100%"></div>
+      <div class="g-overlay"><span>Valley Mist</span></div>
+    </div>
+    <div class="g-item reveal-scale" data-delay="2">
+      <div class="g-bg g-bg-7" style="height:100%"></div>
+      <div class="g-overlay"><span>Chef's Creations</span></div>
+    </div>
+    <div class="g-item reveal-scale" data-delay="3">
+      <div class="g-bg g-bg-8" style="height:100%"></div>
+      <div class="g-overlay"><span>Open Terraces</span></div>
+    </div>
+    <div class="g-item reveal-scale" data-delay="4">
+      <div class="g-bg g-bg-9" style="height:100%"></div>
+      <div class="g-overlay"><span>Campfire Evenings</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="reviews">
+  <div class="testimonials-inner">
+    <div class="testimonials-header">
+      <p class="section-label reveal">Guest Stories</p>
+      <h2 class="section-title reveal">What our guests <em>say</em></h2>
+      <div class="divider reveal"></div>
+    </div>
+    <div class="testimonials-track">
+      <div class="testi-card reveal" data-delay="1">
+        <div class="stars">★★★★★</div>
+        <p>"The views are breathtaking and the food even more so. The fire-roasted salmon was unlike anything I've tasted — smoky, flaky, absolutely divine. Will be back every season."</p>
+        <div class="testi-author"><div class="testi-avatar">🧗</div><div><div class="testi-name">Priya Sharma</div><div class="testi-meta">Trekker & Food Enthusiast</div></div></div>
+      </div>
+      <div class="testi-card reveal" data-delay="2">
+        <div class="stars">★★★★★</div>
+        <p>"We booked the terrace for our anniversary dinner. The staff brought us warm blankets as the evening cooled — that kind of thoughtful service sets Summit & Sip apart completely."</p>
+        <div class="testi-author"><div class="testi-avatar">🏔️</div><div><div class="testi-name">Rahul & Meena Verma</div><div class="testi-meta">Anniversary Guests</div></div></div>
+      </div>
+      <div class="testi-card reveal" data-delay="3">
+        <div class="stars">★★★★★</div>
+        <p>"Did the Trek & Dine package — hiked 3 hours to a misty ridge, then came back to a full eggs benedict spread. Honestly the best Saturday of my life. The pine gin fizz sealed it."</p>
+        <div class="testi-author"><div class="testi-avatar">🌄</div><div><div class="testi-name">Aryan Kapoor</div><div class="testi-meta">Adventure Guide</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <p class="section-label reveal">Ready to Ascend?</p>
+    <h2 class="section-title reveal">Reserve your <em>table today</em></h2>
+    <p class="reveal">Join us for an unforgettable experience where every meal is seasoned by altitude, every view reminds you why you climbed, and every sip feels earned.</p>
+    <div class="reveal">
+      <button class="btn-primary" onclick="openModal()">Book Your Table Now</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">Summit <span style="color:var(--light-gold)">&</span> Sip</a>
+      <p>High-altitude dining that nourishes the body and lifts the spirit. Perched among ancient pines, we serve the mountains on a plate.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navigate</h5>
+      <ul>
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Hours</h5>
+      <ul>
+        <li><a>Breakfast: 7:00 – 11:00</a></li>
+        <li><a>Lunch: 12:00 – 15:30</a></li>
+        <li><a>Dinner: 18:30 – 22:30</a></li>
+        <li><a>Trekking: Dawn – Dusk</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Find Us</h5>
+      <address>
+        Ridge Road, Sector 4<br>
+        Mussoorie Hills<br>
+        Uttarakhand 248179<br><br>
+        +91 98765 43210<br>
+        hello@summitandsip.in
+      </address>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Summit & Sip. All rights reserved.</p>
+    <div class="footer-socials">
+      <a href="#" title="Instagram">✦</a>
+      <a href="#" title="Facebook">f</a>
+      <a href="#" title="Twitter">𝕏</a>
+    </div>
+  </div>
+</footer>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <p class="section-label">Reservations</p>
+      <h2>Book Your Table</h2>
+    </div>
+    <div class="modal-body">
+      <div class="error-msg" id="formError">Please fill in all required fields before submitting.</div>
+
+      <!-- FORM -->
+      <div id="bookingForm">
+        <!-- Name -->
+        <div class="form-group">
+          <label>Full Name *</label>
+          <div class="form-input-icon-wrap">
+            <span class="field-icon">👤</span>
+            <input type="text" id="guestName" placeholder="e.g. Priya Sharma" required/>
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label>Contact Number *</label>
+          <div class="form-input-icon-wrap">
+            <span class="field-icon">📞</span>
+            <input type="tel" id="guestPhone" placeholder="e.g. +91 98765 43210" required/>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label>Email Address *</label>
+          <div class="form-input-icon-wrap">
+            <span class="field-icon">✉️</span>
+            <input type="email" id="guestEmail" placeholder="e.g. priya@email.com" required/>
+          </div>
+        </div>
+
+        <!-- Guests -->
+        <div class="form-group">
+          <label>Number of Guests *</label>
+          <div class="guest-picker" id="guestPicker">
+            <button type="button" class="guest-stepper" id="guestMinus" onclick="changeGuests(-1)" disabled>−</button>
+            <div class="guest-display">
+              <div class="guest-icons" id="guestIcons"></div>
+              <div class="guest-count-num" id="guestNum">1</div>
+              <div class="guest-count-label" id="guestLabel">Guest</div>
+            </div>
+            <button type="button" class="guest-stepper" id="guestPlus" onclick="changeGuests(1)">+</button>
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group" style="position:relative">
+          <label>Select Date *</label>
+          <button type="button" class="cal-trigger" id="calTrigger" onclick="toggleCal()">
+            <span id="calTriggerText">Choose a date</span>
+            <span class="cal-icon">📅</span>
+          </button>
+          <div class="cal-popup" id="calPopup">
+            <div class="cal-header">
+              <button type="button" class="cal-nav" id="calPrev" onclick="calNav(-1)">&#8249;</button>
+              <span class="cal-month-label" id="calMonthLabel"></span>
+              <button type="button" class="cal-nav" id="calNext" onclick="calNav(1)">&#8250;</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span>
+              <span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div class="cal-days" id="calDays"></div>
+          </div>
+        </div>
+
+        <!-- Meal type -->
+        <div class="form-group">
+          <label>Booking For *</label>
+          <div class="meal-tabs">
+            <button type="button" class="meal-tab active" onclick="selectMeal('breakfast', this)">
+              <span class="meal-emoji">&#127749;</span>Breakfast
+            </button>
+            <button type="button" class="meal-tab" onclick="selectMeal('lunch', this)">
+              <span class="meal-emoji">&#9728;&#65039;</span>Lunch
+            </button>
+            <button type="button" class="meal-tab" onclick="selectMeal('dinner', this)">
+              <span class="meal-emoji">&#127769;</span>Dinner
+            </button>
+          </div>
+        </div>
+
+        <!-- Time -->
+        <div class="form-group">
+          <label>Preferred Time *</label>
+          <div class="select-wrapper">
+            <select id="breakfastTime" class="time-select visible">
+              <option value="">Select time</option>
+            </select>
+            <select id="lunchTime" class="time-select">
+              <option value="">Select time</option>
+            </select>
+            <select id="dinnerTime" class="time-select">
+              <option value="">Select time</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="form-submit" id="submitBtn" onclick="submitBooking()">
+          <span class="spinner" id="btnSpinner"></span>
+          <span id="btnText">Confirm Reservation</span>
+        </button>
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div class="success-state" id="successState">
+        <div class="success-icon">✓</div>
+        <h3>Your Table is Booked!</h3>
+        <p>Thank you for choosing Summit & Sip. We can't wait to welcome you.</p>
+        <div class="booking-ref" id="bookingRef">REF # SS-00000</div>
+        <div class="success-detail-card" id="bookingDetails"></div>
+        <p style="font-size:0.8rem;color:var(--text-light);margin-top:8px;">A confirmation will be sent to your contact. Please arrive 10 minutes before your slot.</p>
+        <button class="btn-close-success" onclick="closeModal()">Done — See You Soon!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── NAV SCROLL ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ── REVEAL ON SCROLL ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => observer.observe(el));
+
+  /* ── MENU TABS ── */
+  function switchTab(name, btn) {
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ── GUEST PICKER ── */
+  let guestCount = 1;
+  const MAX_GUESTS = 10;
+
+  function renderGuestIcons() {
+    const icons = document.getElementById('guestIcons');
+    if (!icons) return;
+    icons.innerHTML = '';
+    for (let i = 1; i <= Math.min(MAX_GUESTS, 10); i++) {
+      const sp = document.createElement('span');
+      sp.className = 'guest-icon ' + (i <= guestCount ? 'active' : 'inactive');
+      sp.textContent = '👤';
+      icons.appendChild(sp);
+    }
+    document.getElementById('guestNum').textContent = guestCount;
+    document.getElementById('guestLabel').textContent = guestCount === 1 ? 'Guest' : 'Guests';
+    document.getElementById('guestMinus').disabled = guestCount <= 1;
+    document.getElementById('guestPlus').disabled = guestCount >= MAX_GUESTS;
+  }
+
+  function changeGuests(delta) {
+    guestCount = Math.max(1, Math.min(MAX_GUESTS, guestCount + delta));
+    renderGuestIcons();
+  }
+
+  /* ── CUSTOM CALENDAR ── */
+  let calSelectedDate = null;
+  let calViewDate = new Date();
+  const calToday = new Date();
+  calToday.setHours(0,0,0,0);
+  const calMax = new Date(calToday);
+  calMax.setDate(calMax.getDate() + 7);
+
+  function isoDate(d) {
+    return d.getFullYear() + '-' +
+      String(d.getMonth()+1).padStart(2,'0') + '-' +
+      String(d.getDate()).padStart(2,'0');
+  }
+
+  function formatDisplay(d) {
+    return d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'long', year:'numeric' });
+  }
+
+  function renderCal() {
+    const months = ['January','February','March','April','May','June',
+                    'July','August','September','October','November','December'];
+    const y = calViewDate.getFullYear();
+    const mo = calViewDate.getMonth();
+    document.getElementById('calMonthLabel').textContent = months[mo] + ' ' + y;
+
+    const firstDay = new Date(y, mo, 1).getDay();
+    const daysInMonth = new Date(y, mo+1, 0).getDate();
+    const grid = document.getElementById('calDays');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < firstDay; i++) {
+      const blank = document.createElement('button');
+      blank.type = 'button';
+      blank.className = 'cal-day empty';
+      grid.appendChild(blank);
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(y, mo, d);
+      date.setHours(0,0,0,0);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = d;
+      let cls = 'cal-day';
+      const isToday = date.getTime() === calToday.getTime();
+      const inRange = date >= calToday && date <= calMax;
+      if (isToday) cls += ' today';
+      if (!inRange) cls += ' out-range';
+      if (calSelectedDate && isoDate(date) === calSelectedDate) cls += ' selected';
+      btn.className = cls;
+      if (inRange) {
+        btn.onclick = () => {
+          calSelectedDate = isoDate(date);
+          const trigger = document.getElementById('calTrigger');
+          const triggerText = document.getElementById('calTriggerText');
+          triggerText.textContent = formatDisplay(date);
+          trigger.classList.add('has-value');
+          document.getElementById('calPopup').classList.remove('open');
+          trigger.classList.remove('open');
+          renderCal();
+        };
+      }
+      grid.appendChild(btn);
+    }
+
+    // nav buttons — only allow navigating within today's month
+    document.getElementById('calPrev').disabled = (mo === calToday.getMonth() && y === calToday.getFullYear());
+    document.getElementById('calNext').disabled = (mo === calMax.getMonth() && y === calMax.getFullYear());
+  }
+
+  function calNav(delta) {
+    calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
+    renderCal();
+  }
+
+  function toggleCal() {
+    const popup = document.getElementById('calPopup');
+    const trigger = document.getElementById('calTrigger');
+    const open = popup.classList.toggle('open');
+    trigger.classList.toggle('open', open);
+    if (open) renderCal();
+  }
+
+  document.addEventListener('click', function(e) {
+    const popup = document.getElementById('calPopup');
+    const trigger = document.getElementById('calTrigger');
+    if (popup && trigger && !popup.contains(e.target) && !trigger.contains(e.target)) {
+      popup.classList.remove('open');
+      trigger.classList.remove('open');
+    }
+  });
+
+  /* ── TIME SLOTS ── */
+  function generateSlots(startH, startM, endH, endM) {
+    const slots = [];
+    let h = startH, m = startM;
+    while (h < endH || (h === endH && m <= endM)) {
+      const hh = h.toString().padStart(2,'0');
+      const mm = m.toString().padStart(2,'0');
+      const suffix = h < 12 ? 'AM' : 'PM';
+      const h12 = h > 12 ? h - 12 : (h === 0 ? 12 : h);
+      slots.push({ val: `${hh}:${mm}`, label: `${h12}:${mm} ${suffix}` });
+      m += 15;
+      if (m >= 60) { m = 0; h++; }
+    }
+    return slots;
+  }
+
+  function populateSelect(id, slots) {
+    const sel = document.getElementById(id);
+    sel.innerHTML = '<option value="">Select time</option>';
+    slots.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.val; opt.textContent = s.label;
+      sel.appendChild(opt);
+    });
+  }
+
+  populateSelect('breakfastTime', generateSlots(7, 0, 10, 45));
+  populateSelect('lunchTime',    generateSlots(12, 0, 15, 15));
+  populateSelect('dinnerTime',   generateSlots(18, 30, 22, 15));
+
+  let selectedMeal = 'breakfast';
+
+  function selectMeal(meal, btn) {
+    selectedMeal = meal;
+    document.querySelectorAll('.meal-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['breakfastTime','lunchTime','dinnerTime'].forEach(id => {
+      document.getElementById(id).classList.remove('visible');
+    });
+    document.getElementById(meal + 'Time').classList.add('visible');
+  }
+
+  /* ── MODAL ── */
+  function openModal() {
+    calViewDate = new Date();
+    renderCal();
+    renderGuestIcons();
+    document.getElementById('bookingModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('bookingForm').style.display = 'block';
+    document.getElementById('successState').classList.remove('show');
+    document.getElementById('formError').classList.remove('show');
+  }
+
+  function closeModal() {
+    document.getElementById('bookingModal').classList.remove('open');
+    document.body.style.overflow = '';
+    // reset form
+    document.getElementById('guestName').value = '';
+    document.getElementById('guestPhone').value = '';
+    document.getElementById('guestEmail').value = '';
+    guestCount = 1; renderGuestIcons();
+    calSelectedDate = null;
+    document.getElementById('calTriggerText').textContent = 'Choose a date';
+    document.getElementById('calTrigger').classList.remove('has-value');
+    selectedMeal = 'breakfast';
+    document.querySelectorAll('.meal-tab').forEach((b,i) => { b.classList.toggle('active', i===0); });
+    ['breakfastTime','lunchTime','dinnerTime'].forEach(id => document.getElementById(id).classList.remove('visible'));
+    document.getElementById('breakfastTime').classList.add('visible');
+    document.getElementById('breakfastTime').value = '';
+    document.getElementById('lunchTime').value = '';
+    document.getElementById('dinnerTime').value = '';
+  }
+
+  document.getElementById('bookingModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  /* ── SUBMIT IFRAME METHOD (Bypasses CORS for Apps Script) ── */
+  function submitViaIframe(formData) {
+    return new Promise((resolve, reject) => {
+        const submissionId = 'submit_' + Date.now();
+        
+        // Create hidden iframe
+        const iframe = document.createElement('iframe');
+        iframe.name = submissionId;
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+        
+        // Create hidden form
+        const hiddenForm = document.createElement('form');
+        hiddenForm.method = 'POST';
+        hiddenForm.action = 'https://script.google.com/macros/s/AKfycbwJvEJt-UiN6y15Pu0Id0YfLjPvAOiX3ojiN3H0c0lk6hnG31U7l_kF7S4CRJzOABAXyw/exec';
+        hiddenForm.target = submissionId;
+        hiddenForm.style.display = 'none';
+        
+        // Add hidden field
+        const jsonInput = document.createElement('input');
+        jsonInput.type = 'hidden';
+        jsonInput.name = 'payload';
+        jsonInput.value = JSON.stringify(formData);
+        hiddenForm.appendChild(jsonInput);
+        
+        document.body.appendChild(hiddenForm);
+        
+        // Timeout handling
+        const timeout = setTimeout(() => {
+            cleanup();
+            resolve({ status: 'submitted' });
+        }, 15000);
+        
+        iframe.addEventListener('load', () => {
+            clearTimeout(timeout);
+            setTimeout(() => {
+                cleanup();
+                resolve({ status: 'success' });
+            }, 1000);
+        });
+        
+        iframe.addEventListener('error', () => {
+            clearTimeout(timeout);
+            cleanup();
+            reject(new Error('Submission failed'));
+        });
+        
+        hiddenForm.submit();
+        
+        function cleanup() {
+            try {
+                if (hiddenForm.parentNode) hiddenForm.remove();
+                if (iframe.parentNode) iframe.remove();
+            } catch(e) {}
+        }
+    });
+  }
+
+  /* ── SUBMIT (GET METHOD) ── */
+  async function submitBooking() {
+    const name = document.getElementById('guestName').value.trim();
+    const phone = document.getElementById('guestPhone').value.trim();
+    const email = document.getElementById('guestEmail').value.trim();
+    const date = calSelectedDate;
+    const timeEl = document.getElementById(selectedMeal + 'Time');
+    const time = timeEl ? timeEl.value : '';
+    const errEl = document.getElementById('formError');
+
+    // Email format validation
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!name || !phone || !email || !emailValid || !date || !time) {
+      let missing = [];
+      if (!name) missing.push('Full Name');
+      if (!phone) missing.push('Contact Number');
+      if (!email) missing.push('Email Address');
+      else if (!emailValid) missing.push('Valid Email Address');
+      if (!date) missing.push('Date');
+      if (!time) missing.push('Preferred Time');
+      errEl.textContent = 'Please fill in: ' + missing.join(', ');
+      errEl.classList.add('show');
+      errEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    errEl.classList.remove('show');
+
+    const btn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('btnSpinner');
+    const btnText = document.getElementById('btnText');
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Confirming your table...';
+    btn.classList.add('loading');
+
+    const mealLabel = selectedMeal.charAt(0).toUpperCase() + selectedMeal.slice(1);
+    const dateObj = new Date(date + 'T00:00:00');
+    const formattedDate = dateObj.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    const ref = 'SS-' + Math.random().toString(36).substring(2,7).toUpperCase();
+    const guests = String(guestCount);
+
+    const params = new URLSearchParams({
+      booking_ref: ref,
+      guest_name: name,
+      phone: phone,
+      email: email,
+      guests: guests,
+      date: date,
+      date_formatted: formattedDate,
+      meal: mealLabel,
+      time: time,
+      restaurant: 'Summit & Sip',
+      timestamp: new Date().toISOString()
+    });
+
+    const webhookURL = 'https://december.app.n8n.cloud/webhook/rest?' + params.toString();
+
+    // 1. Submit to n8n webhook (GET request, no-cors)
+    try {
+      await fetch(webhookURL, { method: 'GET', mode: 'no-cors' });
+    } catch (_) {}
+
+    // 2. Submit to Google Apps Script (handles Google Sheets + Gemini Email)
+    const formData = {
+      bookingRef: ref,
+      guestName: name,
+      guestPhone: phone,
+      guestEmail: email,
+      bookingDate: date,
+      bookingTime: time,
+      numberOfGuests: guests,
+      mealSession: mealLabel,
+      venue: "Main Dining Hall",
+      specialRequests: "",
+      timestamp: new Date().toISOString()
+    };
+
+    try {
+      await submitViaIframe(formData);
+    } catch (e) {
+      console.error("Apps Script submission failed:", e);
+    }
+
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.textContent = 'Confirm Reservation';
+    btn.classList.remove('loading');
+    showSuccess({ ref, name, phone, email, guests, formattedDate, mealLabel, time });
+  }
+
+  function showSuccess({ ref, name, phone, email, guests, formattedDate, mealLabel, time }) {
+    document.getElementById('bookingForm').style.display = 'none';
+    document.getElementById('bookingRef').textContent = 'Booking Ref: ' + ref;
+
+    const fmt12 = (t) => {
+      const [hh, mm] = t.split(':');
+      const h = parseInt(hh);
+      return `${h > 12 ? h - 12 : (h === 0 ? 12 : h)}:${mm} ${h < 12 ? 'AM' : 'PM'}`;
+    };
+
+    document.getElementById('bookingDetails').innerHTML = `
+      <div class="detail-row"><span class="label">Guest Name</span><span class="value">${name}</span></div>
+      <div class="detail-row"><span class="label">Contact</span><span class="value">${phone}</span></div>
+      <div class="detail-row"><span class="label">Email</span><span class="value">${email}</span></div>
+      <div class="detail-row"><span class="label">Party Size</span><span class="value">${guests} Guest${parseInt(guests) > 1 ? 's' : ''}</span></div>
+      <div class="detail-row"><span class="label">Date</span><span class="value">${formattedDate}</span></div>
+      <div class="detail-row"><span class="label">Meal</span><span class="value">${mealLabel}</span></div>
+      <div class="detail-row"><span class="label">Time</span><span class="value">${fmt12(time)}</span></div>
+      <div class="detail-row"><span class="label">Venue</span><span class="value">Summit & Sip, Mussoorie Hills</span></div>
+    `;
+    document.getElementById('successState').classList.add('show');
+  }
+</script>
+</body>
+</html>
